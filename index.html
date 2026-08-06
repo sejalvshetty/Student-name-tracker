@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title> Project Submission Tracker </title>
+	<link rel="stylesheet" href="style.css">
+
+<style>
+*{
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body{
+	font-family: "Segoe UI", Ariel, sans-serif;
+	background-color: #f4f6f9;
+	color: #333;
+}
+
+.container{
+	width: 80%;
+	max-width: 900px;
+	margin: 40px auto;
+	padding: 30px;
+	border-radius: 10px;
+	box-shadow: 0px 4px 10px rgba(0,0,0,0.1)
+}
+
+h1{
+	text-align: center;
+	margin-bottom: 30px;
+	color: #1d3557;
+}
+
+h2{
+	margin-top: 25px;
+	margin-bottom: 15px;
+	color:#444;
+}
+
+label{
+	display: block;
+	margin-top: 15px;
+	margin-bottom: 6px;
+	font-weight:600;
+}
+
+input,
+textarea{
+	width:100%;
+	padding: 10px;
+	border: 1px solid #ccc;
+	font-size: 16px;
+}
+
+textarea{ 
+	height: 200px;
+	resize: vertical;
+}
+
+button{
+    margin-top: 20px;
+    background: #5c62d6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+button:hover{
+	background: #7076db;
+}
+
+hr{
+	margin: 30px 0;
+}
+
+#submittedList,
+#pendingList{
+    min-height:120px;
+    padding:15px;
+    border:1px solid #ddd;
+    border-radius:5px;
+    background:#fafafa;
+}
+
+</style>
+
+</head>
+
+<body>
+	<div class="container">
+		<h1> Project Submission Tracker </h1>
+		<div class="details">
+			<label> Teacher Name:  </label>
+			<input type="text" id="teacherName">
+			<label> Class:  </label>
+			<input type="text" id="className">
+			<label> Date:  </label>
+			<input type="date" id="date">
+		</div>
+
+		<h2> Enter Submitted Students' Names: </h2>
+		<textarea id="submittedNames" placeholder="Enter one student name per line"></textarea>
+
+		<br><br>
+
+		<button id="generateBtn">
+			Generate Report
+		</button>
+
+		<hr>
+
+		<h2> Submitted Students' Names </h2>
+		<div id="submittedList">
+		</div>
+	
+		<hr>
+
+		<h2> Yet To Submit </h2>
+		<div id="pendingList">
+		</div>
+
+
+	</div>
+
+<script>
+
+// ==========================
+// STUDENT DATABASE
+// ==========================
+
+const students = {
+	"G1": "Dhanashree Agawane",
+	"G2": "Ifra Ansari",
+	"G3": "Riyanshi Dewasi",
+	"G4": "Taniya Gachande",
+	"G5": "Swara Gaikwad",
+	"G6": "Avani Gharad",
+	"G7": "Hitakshi Goswami",
+	"G8": "Rupali Gupta",
+	"G9": "Vrutika Gupta",
+	"G10": "Mahi Holkar",
+	"G11": "Riya Jadhav",
+	"G12": "Jagruti Jagtap",
+	"G13": "Anshika Jaiswal",
+	"G14": "Kinjal Jha",
+	"G15": "Aarohi Kale",
+	"G16": "Tanishka Kante",
+	"G17": "Tanvi Kharat",
+	"G18": "Trisha Koli",
+	"G19": "Aliza Kudai",
+	"G20": "Ananya Nadkarni",
+	"G21": "Disha Nardekar",
+	"G22": "Harshita Nethe",
+	"G23": "Trisha Parthane",
+	"G24": "Manvi Pandey",
+	"G25": "Sakshi Parmar",
+	"G26": "Naira Rathod",
+	"G27": "Shifa Shaikh",
+	"G28": "Drishti Shejul",
+	"G29": "Swara Shinde",
+	"G30": "Kritika Tiwari",
+	"G31": "Kavya Verma",
+	"G32": "Arshleen Warha",
+	"G33": "Aadhya Yadav",
+	"G34": "Kriti Yadav",
+	"G35": "Kriti Zore",
+	"B1": "Malhar Agre",
+	"B2": "Bharath Ayetha",
+	"B3": "Yadnyesh Bachim",
+	"B4": "Arpit Bagiyal",
+	"B5": "Niraj Begad",
+	"B6": "Siddharth Bind",
+	"B7": "Vidyansh Bind",
+	"B8": "Aarav Chavan",
+	"B9": "Mitansh Chhapariya",
+	"B10": "Krish Choudhary",
+	"B11": "Vaibhav Dubey",
+	"B12": "Kabir Gaikwad",
+	"B13": "Shivam Gangurde",
+	"B14": "Chandan Gupta",
+	"B15": "Dev Gupta",
+	"B16": "Shubham Gupta",
+	"B17": "Vihaan Gupta",
+	"B18": "Rudra Jaiswal",
+	"B19": "Sartak Kamble",
+	"B20": "Daksh Khandagale",
+	"B21": "Nishant Kumar",
+	"B22": "Darsh Yadav",
+	"B23": "Kavya Mahulkar",
+	"B24": "Arvind Mourya",
+	"B25": "Raghav Nimbalkar",
+	"B26": "Rivan Pawar",
+	"B27": "Shivansh Pawar",
+	"B28": "Prithvi Rathod",
+	"B29": "Aarav Sadavarte",
+	"B30": "Deepanshu Sharma",
+	"B31": "Smaran Shinde",
+	"B32": "Aryan Singh",
+	"B33": "Divyanshu Singh",
+	"B34": "Ved Sumesara",
+	"B35": "Vasu Suryavanshi"
+};
+
+// ==========================
+// WHEN BUTTON IS CLICKED
+// ==========================
+
+document.getElementById("generateBtn").addEventListener("click", function () {
+
+    // Get names entered by the teacher
+    let input = document.getElementById("submittedNames").value;
+
+    // Split each line into an array
+    let submittedNames = input.split("\n");
+
+    // Remove extra spaces and convert to lowercase
+    submittedNames = submittedNames.map(name => name.trim().toLowerCase());
+
+    // Empty arrays
+    let submitted = [];
+    let pending = [];
+    let notFound = [];
+
+    // Check every student
+    for (let roll in students) {
+
+        let studentName = students[roll];
+
+        if (submittedNames.includes(studentName.toLowerCase())) {
+
+            submitted.push(`${roll} - ${studentName}`);
+
+        } else {
+
+            pending.push(`${roll} - ${studentName}`);
+
+        }
+
+    }
+
+    // Check if any typed names don't exist
+    submittedNames.forEach(function(name){
+
+        let found = false;
+
+        for(let roll in students){
+
+            if(students[roll].toLowerCase() === name){
+
+                found = true;
+                break;
+
+            }
+
+        }
+
+        if(!found && name !== ""){
+
+            notFound.push(name);
+
+        }
+
+    });
+
+    // Display Submitted Students
+    document.getElementById("submittedList").innerHTML =
+        submitted.join("<br>");
+
+    // Display Pending Students
+    document.getElementById("pendingList").innerHTML =
+        pending.join("<br>");
+
+    // Optional: Alert if names aren't found
+    if(notFound.length > 0){
+
+        alert("Student(s) not found:\n\n" + notFound.join("\n"));
+
+    }
+
+});
+
+</script>
+</body>
+</html>
